@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DerashETBingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0a1a;--bg2:#130e28;--bg3:#1a1238;--card:#1e1640;--card2:#251d50;
+  --gold:#f0c040;--gold2:#ffe080;--purple:#7c3aed;--purple2:#9d5cf6;
+  --text:#f5f0ff;--muted:#8878b8;--border:#2e2460;
+  --colB:#2563eb;--colI:#dc2626;--colN:#d97706;--colG:#16a34a;--colO:#7c3aed;
+  --success:#22c55e;--danger:#ef4444;
+  --sb:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);touch-action:manipulation}
+body{font-family:'DM Sans',sans-serif;color:var(--text)}
+.page{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.off{display:none!important}
+/* WELCOME */
+#welcome{align-items:center;justify-content:center;position:relative;overflow:hidden}
+.welcome-bg{position:absolute;inset:0;pointer-events:none}
+.welcome-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.35),transparent 65%)}
+.welcome-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(240,192,64,.12),transparent 60%)}
+.stars{position:absolute;inset:0;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle var(--d,3s) var(--delay,0s) ease-in-out infinite alternate;opacity:var(--op,.4)}
+@keyframes twinkle{0%{opacity:.1;transform:scale(1)}100%{opacity:.9;transform:scale(1.5)}}
+.welcome-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 24px;width:100%;max-width:380px}
+.welcome-logo{font-family:'Cinzel',serif;font-size:42px;color:var(--gold2);letter-spacing:2px;line-height:1;margin-bottom:6px;animation:logoglow 2s ease-in-out infinite alternate}
+@keyframes logoglow{0%{text-shadow:0 0 20px rgba(240,192,64,.4)}100%{text-shadow:0 0 50px rgba(240,192,64,.9),0 0 80px rgba(240,192,64,.3)}}
+.welcome-logo b{color:var(--text)}
+.welcome-tagline{font-size:13px;color:var(--muted);margin-bottom:6px}
+.welcome-tagline-am{font-size:12px;color:var(--purple2);margin-bottom:22px}
+.welcome-card-preview{display:flex;gap:8px;margin-bottom:22px;justify-content:center}
+.wcp{width:40px;height:52px;background:var(--card);border:1.5px solid var(--border);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;animation:float var(--fd,3s) var(--fdelay,0s) ease-in-out infinite alternate}
+@keyframes float{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}
+.wcp-dot{width:5px;height:5px;border-radius:50%}
+.jackpot-teaser{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:14px 22px;margin-bottom:22px;width:100%;text-align:center}
+.jt-lbl{font-size:10px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.jt-amt{font-family:'Cinzel',serif;font-size:30px;color:var(--gold2);animation:pulse 2.5s ease-in-out infinite}
+.jt-sub{font-size:11px;color:var(--muted);margin-top:2px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+.play-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--gold),#e8a020);color:#1a0e00;border:none;border-radius:16px;font-family:'Cinzel',serif;font-size:22px;font-weight:700;letter-spacing:1px;cursor:pointer;margin-bottom:14px;position:relative;overflow:hidden;animation:playglow 1.8s ease-in-out infinite alternate}
+@keyframes playglow{0%{box-shadow:0 4px 20px rgba(240,192,64,.3)}100%{box-shadow:0 8px 40px rgba(240,192,64,.7),0 0 80px rgba(240,192,64,.15)}}
+.play-btn::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:shine 2.5s 1s ease-in-out infinite}
+@keyframes shine{0%{left:-100%}100%{left:200%}}
+.play-btn:active{transform:scale(.97)}
+.welcome-info{font-size:11px;color:var(--muted);display:flex;gap:18px;justify-content:center}
+.wi-item{display:flex;align-items:center;gap:5px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+/* LOBBY */
+.lnav{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.logo{font-family:'Cinzel',serif;font-size:22px;color:var(--gold)}
+.logo b{color:var(--text);font-weight:700}
+.bal{background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:5px 14px;font-size:13px;color:var(--gold);font-weight:600}
+.lscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hero{background:linear-gradient(160deg,var(--bg2),var(--bg3));padding:22px 16px 18px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% -10%,rgba(212,175,55,.15),transparent 65%);pointer-events:none}
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(124,58,237,.25);border:1px solid var(--purple2);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--purple2);margin-bottom:10px}
+.hero-title{font-family:'Cinzel',serif;font-size:34px;color:var(--gold2);letter-spacing:1px}
+.hero-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.jackpot{background:var(--card);border:1px solid var(--gold);border-radius:14px;margin:12px 16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.jp-lbl{font-size:10px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.jp-amt{font-family:'Cinzel',serif;font-size:28px;color:var(--gold2);font-weight:700;animation:pulse 2.5s ease-in-out infinite}
+.jp-r{font-size:11px;color:var(--muted);text-align:right}
+.sec-hd{padding:14px 16px 8px;font-size:11px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;display:flex;justify-content:space-between}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.rc{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+.rc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.rc.beg::before{background:var(--success)}.rc.std::before{background:var(--colB)}.rc.pre::before{background:var(--gold)}.rc.vip::before{background:linear-gradient(90deg,var(--gold),var(--purple2))}
+.rc:active{transform:scale(.97);border-color:var(--gold)}
+.rc-tier{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px}
+.rc-tier.beg{color:var(--success)}.rc-tier.std{color:#60a5fa}.rc-tier.pre{color:var(--gold)}.rc-tier.vip{color:var(--gold2)}
+.rc-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.rc-desc{font-size:11px;color:var(--muted);margin-bottom:6px}
+.rc-price{font-size:13px;color:var(--gold2);font-weight:700}
+.rc-ppl{font-size:10px;color:var(--muted);margin-top:3px}
+.rc-prize{font-size:10px;color:var(--success);margin-top:2px;font-weight:600}
+.lfooter{display:flex;gap:10px;padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;padding:13px;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e8a020);color:#1a0e00}
+.btn-out{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-out:active{border-color:var(--gold);color:var(--gold)}
+/* CARD SELECTION */
+#cardsel{background:var(--bg)}
+.csel-nav{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.back-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;padding:4px 6px;border-radius:8px}
+.back-btn:active{color:var(--gold)}
+.csel-title{flex:1;font-size:15px;font-weight:700}
+.csel-badge{background:var(--purple);color:#fff;border-radius:10px;padding:3px 10px;font-size:11px;font-weight:700}
+.prize-bar{background:linear-gradient(90deg,rgba(124,58,237,.2),rgba(240,192,64,.1));border-bottom:1px solid var(--border);padding:8px 14px;flex-shrink:0;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.pb-item{display:flex;flex-direction:column;align-items:center;flex:1}
+.pb-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.pb-val{font-size:14px;font-weight:700;line-height:1.3}
+.pb-val.gold{color:var(--gold)}.pb-val.green{color:var(--success)}.pb-val.blue{color:#60a5fa}
+.pb-divider{width:1px;height:32px;background:var(--border)}
+.countdown-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 14px;flex-shrink:0}
+.cd-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cd-label{font-size:11px;color:var(--muted)}
+.cd-timer{font-family:'Cinzel',serif;font-size:20px;color:var(--gold);font-weight:700;min-width:36px;text-align:right}
+.cd-timer.urgent{color:var(--danger);animation:urgpulse .5s ease-in-out infinite alternate}
+@keyframes urgpulse{0%{opacity:1}100%{opacity:.5}}
+.cd-track{height:5px;background:var(--card);border-radius:3px;overflow:hidden}
+.cd-fill{height:100%;background:linear-gradient(90deg,var(--success),var(--gold));border-radius:3px;transition:width 1s linear}
+.cd-fill.urgent{background:linear-gradient(90deg,var(--danger),#ff6b00)}
+.cd-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.sel-strip{background:var(--card2);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;min-height:50px}
+.sel-strip-lbl{font-size:10px;color:var(--muted);white-space:nowrap}
+.sel-preview{display:flex;gap:4px;flex:1;overflow:hidden;align-items:center;flex-wrap:wrap}
+.sel-none{font-size:12px;color:var(--muted);font-style:italic}
+.sel-card-tag{background:var(--purple);color:#fff;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:4px}
+.sel-card-tag .rm{font-size:10px;opacity:.7}
+.sel-confirm-btn{background:linear-gradient(135deg,var(--gold),#e8a020);color:#1a0800;border:none;border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.sel-confirm-btn:disabled{opacity:.4;pointer-events:none}
+.sel-confirm-btn:active{transform:scale(.97)}
+.sel-max-hint{font-size:9px;color:var(--muted);white-space:nowrap;margin-top:2px}
+.card-cost-bar{background:rgba(240,192,64,.06);border-bottom:1px solid var(--border);padding:6px 14px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.ccb-left{font-size:11px;color:var(--muted)}.ccb-right{font-size:12px;color:var(--gold);font-weight:700}
+.csel-filter{padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;display:flex;gap:8px;align-items:center}
+.csel-search{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.csel-search:focus{border-color:var(--gold)}
+.csel-search::placeholder{color:var(--muted)}
+.csel-count{font-size:11px;color:var(--muted);white-space:nowrap}
+.cards-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 20px}
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card-item{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:6px;cursor:pointer;transition:.15s;position:relative}
+.card-item:active{transform:scale(.96)}
+.card-item.selected{border-color:var(--gold);background:rgba(240,192,64,.08)}
+.card-item.selected::after{content:'OK';position:absolute;top:3px;right:5px;font-size:9px;color:var(--gold);font-weight:700}
+.card-item.maxed{opacity:.4;pointer-events:none}
+.card-num{font-size:10px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.mini-bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:1px}
+.mb-hd{text-align:center;font-size:6px;font-weight:700;color:#fff;border-radius:2px;padding:2px 0}
+.mb-hd.B{background:var(--colB)}.mb-hd.I{background:var(--colI)}.mb-hd.N{background:var(--colN)}.mb-hd.G{background:var(--colG)}.mb-hd.O{background:var(--colO)}
+.mb-cell{text-align:center;font-size:7px;font-weight:500;background:var(--bg3);border-radius:2px;padding:2px 0;color:var(--text)}
+.mb-cell.free{background:var(--gold);color:#1a0800;font-size:6px;font-weight:700}
+/* GAME */
+.statsbar{display:flex;align-items:stretch;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.sc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 2px;border-right:1px solid var(--border)}
+.sc:last-child{border:none}
+.slbl{font-size:8px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.sval{font-size:13px;font-weight:700;line-height:1.3}
+.sval.gold{color:var(--gold)}.sval.green{color:var(--success)}.sval.blue{color:#60a5fa}
+.room-badge{background:var(--purple);color:#fff;border-radius:8px;padding:2px 8px;font-size:10px;font-weight:700}
+.caller{display:flex;align-items:center;padding:7px 10px;background:var(--bg3);border-bottom:1px solid var(--border);gap:8px;flex-shrink:0}
+.backbtn{background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap;padding:2px 4px}
+.backbtn:active{color:var(--gold)}
+.recent{display:flex;gap:4px;align-items:center;flex:1;overflow:hidden}
+.ball{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;line-height:1}
+.ball.B{background:var(--colB);color:#fff}.ball.I{background:var(--colI);color:#fff}.ball.N{background:var(--colN);color:#fff}.ball.G{background:var(--colG);color:#fff}.ball.O{background:var(--colO);color:#fff}
+.ball.dim{opacity:.35;transform:scale(.82)}
+.bigball{width:52px;height:52px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--border);background:var(--card);font-weight:700;line-height:1.1;flex-shrink:0;transition:.2s}
+.bigball .bl{font-size:11px;color:var(--muted)}
+.bigball .bn{font-family:'Cinzel',serif;font-size:17px;color:var(--text)}
+.bigball.live{animation:pop .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.bigball.B{background:var(--colB);border-color:var(--gold)}.bigball.I{background:var(--colI);border-color:var(--gold)}.bigball.N{background:var(--colN);border-color:var(--gold)}.bigball.G{background:var(--colG);border-color:var(--gold)}.bigball.O{background:var(--colO);border-color:var(--gold)}
+.card-tabs{display:flex;gap:6px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}
+.card-tab{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.15s}
+.card-tab.active{border-color:var(--gold);color:var(--gold);background:rgba(240,192,64,.08)}
+.card-tab.bingo-ready{border-color:var(--success);color:var(--success);background:rgba(34,197,94,.1);animation:tabglow .8s ease-in-out infinite alternate}
+@keyframes tabglow{0%{box-shadow:0 0 6px rgba(34,197,94,.3)}100%{box-shadow:0 0 16px rgba(34,197,94,.7)}}
+.game-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 6px}
+.board-section{margin-bottom:10px}
+.board-lbl{font-size:9px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:5px}
+.board-table{width:100%;border-collapse:separate;border-spacing:2px}
+.board-table th{text-align:center;font-size:12px;font-weight:700;color:#fff;border-radius:5px;padding:5px 0;width:20%}
+.board-table th.B{background:var(--colB)}.board-table th.I{background:var(--colI)}.board-table th.N{background:var(--colN)}.board-table th.G{background:var(--colG)}.board-table th.O{background:var(--colO)}
+.board-table td{text-align:center;font-size:11px;font-weight:500;background:var(--card);border-radius:4px;padding:5px 0;color:var(--muted);transition:.25s;width:20%}
+.board-table td.hit{background:var(--gold);color:#1a0800;font-weight:700}
+.card-section{margin-bottom:10px}
+.card-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.card-lbl{font-size:9px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.card-table{width:100%;border-collapse:separate;border-spacing:3px}
+.card-table th{text-align:center;font-size:14px;font-weight:700;color:#fff;border-radius:6px;padding:8px 0;width:20%}
+.card-table th.B{background:var(--colB)}.card-table th.I{background:var(--colI)}.card-table th.N{background:var(--colN)}.card-table th.G{background:var(--colG)}.card-table th.O{background:var(--colO)}
+.card-table td{text-align:center;font-size:17px;font-weight:700;background:var(--card);border-radius:6px;padding:11px 0;color:var(--text);transition:.3s;width:20%;border:1.5px solid transparent}
+.card-table td.free{background:var(--gold);color:#1a0800;font-size:13px;font-weight:700;border-color:var(--gold)}
+.card-table td.marked{background:var(--purple);color:#fff;border-color:var(--purple2)}
+.card-table td.mark-pop{animation:mkpop .3s cubic-bezier(.2,1.4,.5,1)}
+@keyframes mkpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.timer-bar{height:4px;background:var(--card);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--purple2));border-radius:2px;transition:width 1.5s linear}
+.status-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;margin-bottom:8px}
+.s-icon{font-size:20px}.s-txt{font-size:13px;font-weight:600;margin:2px 0}.s-sub{font-size:10px;color:var(--muted)}
+.ctrl-bar{background:var(--bg2);border-top:1px solid var(--border);padding:10px 12px;padding-bottom:calc(10px + var(--sb));flex-shrink:0}
+.bingo-btn{width:100%;margin-bottom:8px;padding:14px;background:linear-gradient(135deg,var(--gold),#e88a10);color:#1a0800;font-family:'Cinzel',serif;font-size:18px;font-weight:700;border:none;border-radius:12px;cursor:pointer;letter-spacing:1px;animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{0%{box-shadow:0 0 8px rgba(240,192,64,.4)}100%{box-shadow:0 0 24px rgba(240,192,64,.85),0 0 48px rgba(240,192,64,.25)}}
+.bingo-btn:active{transform:scale(.97)}
+.ctrl-btns{display:flex;gap:8px}
+.cbtn{flex:1;padding:11px 6px;border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:4px}
+.cbtn:active{transform:scale(.96)}
+.cbtn.pri{background:var(--purple);border-color:var(--purple);color:#fff}
+.cbtn:disabled{opacity:.4;pointer-events:none}
+/* WIN OVERLAY */
+.win-ov{position:fixed;inset:0;background:rgba(13,10,26,.96);z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 20px 30px;text-align:center;overflow-y:auto}
+.win-ov.off{display:none}
+.we{font-size:50px;animation:bounce .7s ease-in-out infinite alternate;margin-bottom:2px}
+@keyframes bounce{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
+.wt{font-family:'Cinzel',serif;font-size:34px;color:var(--gold2);margin-bottom:2px}
+.w-winner-name{font-size:20px;font-weight:700;color:var(--text);margin-bottom:1px}
+.w-winner-label{font-size:11px;color:var(--muted);margin-bottom:12px}
+.win-details{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;width:100%;margin-bottom:12px;text-align:left}
+.wd-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border)}
+.wd-row:last-child{border:none}
+.wd-lbl{font-size:11px;color:var(--muted);flex-shrink:0}
+.wd-val{font-size:12px;font-weight:700;color:var(--text);text-align:right;max-width:65%;word-break:break-all}
+.wd-val.gold{color:var(--gold)}.wd-val.green{color:var(--success)}
+.wp{font-family:'Cinzel',serif;font-size:28px;color:var(--gold);margin-bottom:3px}
+.wp-label{font-size:11px;color:var(--muted);margin-bottom:12px}
+.next-round-box{background:rgba(124,58,237,.15);border:1px solid var(--purple2);border-radius:12px;padding:12px 18px;margin-bottom:12px;width:100%;text-align:center}
+.nr-label{font-size:11px;color:var(--purple2);letter-spacing:.5px;margin-bottom:4px}
+.nr-timer{font-family:'Cinzel',serif;font-size:36px;color:var(--gold2);line-height:1}
+.nr-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.win-btns{display:flex;flex-direction:column;gap:8px;width:100%}
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(34,197,94,.92);color:#fff;border-radius:20px;padding:9px 20px;font-size:13px;font-weight:600;opacity:0;transition:.28s;z-index:999;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="page" id="welcome">
+  <div class="welcome-bg"></div>
+  <div class="stars" id="stars-container"></div>
+  <div class="welcome-inner">
+    <div class="welcome-logo">DerashET <b>Bingo</b></div>
+    <div class="welcome-tagline">Ethiopia's #1 Online Bingo Game</div>
+    <div class="welcome-tagline-am">የኢትዮጵያ ቢንጎ ቁጥር ፩</div>
+    <div class="welcome-card-preview">
+      <div class="wcp" style="--fd:2.8s;--fdelay:0s"><div class="wcp-dot" style="background:var(--colB)"></div><div class="wcp-dot" style="background:var(--colI)"></div><div class="wcp-dot" style="background:var(--gold)"></div></div>
+      <div class="wcp" style="--fd:3.2s;--fdelay:.3s"><div class="wcp-dot" style="background:var(--colG)"></div><div class="wcp-dot" style="background:var(--purple2)"></div><div class="wcp-dot" style="background:var(--gold)"></div></div>
+      <div class="wcp" style="--fd:2.5s;--fdelay:.6s"><div class="wcp-dot" style="background:var(--colO)"></div><div class="wcp-dot" style="background:var(--colN)"></div><div class="wcp-dot" style="background:var(--gold)"></div></div>
+    </div>
+    <div class="jackpot-teaser">
+      <div class="jt-lbl">🏆 Current Jackpot · ሽልማት</div>
+      <div class="jt-amt">ETB 12,500</div>
+      <div class="jt-sub">Updated every round</div>
+    </div>
+    <button class="play-btn" onclick="goToLobby()">▶ PLAY NOW · ጨዋታ ጀምር</button>
+    <div class="welcome-info">
+      <div class="wi-item"><span class="live-dot"></span><span>Live Now</span></div>
+      <div class="wi-item">👥 <span id="welcome-total-players">0</span> players</div>
+      <div class="wi-item">🎮 4 rooms</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div class="page off" id="lobby">
+  <div class="lnav"><div class="logo">DerashET <b>Bingo</b></div><div class="bal">ETB 250.00</div></div>
+  <div class="lscroll">
+    <div class="hero">
+      <div class="live-badge"><span class="live-dot"></span> Live Now</div>
+      <div class="hero-title">DerashET BINGO</div>
+      <div class="hero-sub">Choose your room · ክፍልዎን ይምረጡ</div>
+    </div>
+    <div class="jackpot">
+      <div><div class="jp-lbl">👥 Total Players Online</div><div class="jp-amt" id="lobby-total-players">0</div></div>
+      <div class="jp-r">Across all<br>rooms</div>
+    </div>
+    <div class="sec-hd">Choose a Room · ክፍል ይምረጡ <span>4 live</span></div>
+    <div class="rooms">
+      <div class="rc beg" onclick="enterRoom('Beginner','beg',5)">
+        <div class="rc-tier beg">Beginner · ጀማሪ</div>
+        <div class="rc-name">Lucky Start</div>
+        <div class="rc-desc">Perfect for newcomers</div>
+        <div class="rc-price">ETB 5 / card</div>
+        <div class="rc-ppl">👥 <span id="ppl-beg">0</span> playing</div>
+        <div class="rc-prize">Prize: ETB <span id="prize-beg">0</span></div>
+      </div>
+      <div class="rc std" onclick="enterRoom('Standard','std',20)">
+        <div class="rc-tier std">Standard · መደበኛ</div>
+        <div class="rc-name">Main Hall</div>
+        <div class="rc-desc">Most popular</div>
+        <div class="rc-price">ETB 20 / card</div>
+        <div class="rc-ppl">👥 <span id="ppl-std">0</span> playing</div>
+        <div class="rc-prize">Prize: ETB <span id="prize-std">0</span></div>
+      </div>
+      <div class="rc pre" onclick="enterRoom('Premium','pre',50)">
+        <div class="rc-tier pre">Premium · ፕሪሚየም</div>
+        <div class="rc-name">Gold Rush</div>
+        <div class="rc-desc">High rewards</div>
+        <div class="rc-price">ETB 50 / card</div>
+        <div class="rc-ppl">👥 <span id="ppl-pre">0</span> playing</div>
+        <div class="rc-prize">Prize: ETB <span id="prize-pre">0</span></div>
+      </div>
+      <div class="rc vip" onclick="enterRoom('VIP','vip',100)">
+        <div class="rc-tier vip">VIP 💰 · ቪአይፒ</div>
+        <div class="rc-name">Royal Suite</div>
+        <div class="rc-desc">Exclusive jackpots</div>
+        <div class="rc-price">ETB 100 / card</div>
+        <div class="rc-ppl">👥 <span id="ppl-vip">0</span> playing</div>
+        <div class="rc-prize">Prize: ETB <span id="prize-vip">0</span></div>
+      </div>
+    </div>
+    <div class="lfooter">
+      <button class="btn btn-out" style="flex:1" onclick="toast('Wallet coming soon')">💰 Wallet</button>
+      <button class="btn btn-out" style="flex:1" onclick="toast('Leaderboard coming soon')">🏅 Scores</button>
+    </div>
+  </div>
+</div>
+
+<!-- CARD SELECTION -->
+<div class="page off" id="cardsel">
+  <div class="csel-nav">
+    <button class="back-btn" onclick="leaveRoom()">← Back</button>
+    <div class="csel-title">Choose Cards · ካርዶች ይምረጡ</div>
+    <div class="csel-badge" id="csel-room-badge">Standard</div>
+  </div>
+  <div class="prize-bar">
+    <div class="pb-item"><div class="pb-lbl">👥 Players</div><div class="pb-val blue" id="pb-players">0</div></div>
+    <div class="pb-divider"></div>
+    <div class="pb-item"><div class="pb-lbl">💰 Prize Pool</div><div class="pb-val gold" id="pb-prize">ETB 0</div></div>
+    <div class="pb-divider"></div>
+    <div class="pb-item"><div class="pb-lbl">🎴 Cards</div><div class="pb-val green" id="pb-cards">0 / 5</div></div>
+  </div>
+  <div class="countdown-bar">
+    <div class="cd-top">
+      <div class="cd-label">Game starts in · ጨዋታ ይጀምራል</div>
+      <div class="cd-timer" id="cd-timer">30</div>
+    </div>
+    <div class="cd-track"><div class="cd-fill" id="cd-fill" style="width:100%"></div></div>
+    <div class="cd-sub" id="cd-sub">Select up to 5 cards, or game starts without one</div>
+  </div>
+  <div class="sel-strip">
+    <div style="display:flex;flex-direction:column">
+      <div class="sel-strip-lbl">My Cards · ካርዶቼ</div>
+      <div class="sel-max-hint" id="sel-max-hint">Choose up to 5</div>
+    </div>
+    <div class="sel-preview" id="sel-preview"><span class="sel-none">No cards chosen yet</span></div>
+    <button class="sel-confirm-btn" id="sel-confirm-btn" onclick="confirmCards()" disabled>✓ Play!</button>
+  </div>
+  <div class="card-cost-bar">
+    <div class="ccb-left">Total cost · ጠቅላላ ዋጋ</div>
+    <div class="ccb-right" id="ccb-cost">ETB 0</div>
+  </div>
+  <div class="csel-filter">
+    <input class="csel-search" id="csel-search" type="number" min="1" max="400" placeholder="Search card # (1-400)" oninput="filterCards()">
+    <div class="csel-count" id="csel-count">400 cards</div>
+  </div>
+  <div class="cards-scroll"><div class="cards-grid" id="cards-grid"></div></div>
+</div>
+
+<!-- GAME -->
+<div class="page off" id="game">
+  <div class="statsbar">
+    <div class="sc"><div class="slbl">Prize</div><div class="sval gold" id="g-prize">ETB 0</div></div>
+    <div class="sc"><div class="slbl">Balls</div><div class="sval blue" id="g-balls">0/75</div></div>
+    <div class="sc"><div class="slbl">Players</div><div class="sval green" id="g-ppl">0</div></div>
+    <div class="sc"><div class="slbl">Room</div><div class="room-badge" id="g-room">Std</div></div>
+  </div>
+  <div class="caller">
+    <button class="backbtn" onclick="goLobby()">← Lobby</button>
+    <div class="recent" id="recent"><span style="font-size:11px;color:var(--muted)">No calls yet</span></div>
+    <div class="bigball" id="bigball"><span class="bl">?</span></div>
+  </div>
+  <div class="card-tabs off" id="card-tabs"></div>
+  <div class="game-body">
+    <div class="board-section">
+      <div class="board-lbl">Called Numbers Board</div>
+      <table class="board-table">
+        <thead><tr><th class="B">B</th><th class="I">I</th><th class="N">N</th><th class="G">G</th><th class="O">O</th></tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <div class="card-section" id="my-card-section">
+      <div class="card-top-row"><div class="card-lbl" id="card-lbl-txt">My Card · ካርዴ</div></div>
+      <table class="card-table">
+        <thead><tr><th class="B">B</th><th class="I">I</th><th class="N">N</th><th class="G">G</th><th class="O">O</th></tr></thead>
+        <tbody id="card-body"></tbody>
+      </table>
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="tfill"></div></div>
+    <div class="status-box">
+      <div class="s-icon" id="sico">🎮</div>
+      <div class="s-txt" id="stxt">Game Starting...</div>
+      <div class="s-sub" id="ssub">Numbers calling automatically</div>
+    </div>
+  </div>
+  <div class="ctrl-bar">
+    <button class="bingo-btn off" id="bingobtn" onclick="claimBingo()">🎉 BINGO! · ቢንጎ!</button>
+    <div class="ctrl-btns">
+      <button class="cbtn" onclick="togglePause()" id="pausebtn">Pause</button>
+      <button class="cbtn" onclick="resetGame()">Reset</button>
+      <button class="cbtn" onclick="goLobby()">Lobby</button>
+    </div>
+  </div>
+</div>
+
+<!-- WIN OVERLAY -->
+<div class="win-ov off" id="winov">
+  <div class="we">🎉</div>
+  <div class="wt">BINGO!</div>
+  <div class="w-winner-name" id="w-winner-name">Name</div>
+  <div class="w-winner-label">Winner · አሸናፊ</div>
+  <div class="win-details">
+    <div class="wd-row"><span class="wd-lbl">🎴 Winning Card</span><span class="wd-val gold" id="w-card-num">Card #1</span></div>
+    <div class="wd-row"><span class="wd-lbl">🏠 Room</span><span class="wd-val" id="w-room">Standard</span></div>
+    <div class="wd-row"><span class="wd-lbl">🎯 Winning Line</span><span class="wd-val green" id="w-line">B7, I22, N★, G54, O68</span></div>
+    <div class="wd-row"><span class="wd-lbl">👥 Players in Room</span><span class="wd-val" id="w-players">0</span></div>
+    <div class="wd-row"><span class="wd-lbl">💰 Total Prize Pool</span><span class="wd-val gold" id="w-pool">ETB 0</span></div>
+  </div>
+  <div class="wp" id="wprize">ETB 0</div>
+  <div class="wp-label">Your prize · የእርስዎ ሽልማት</div>
+  <div class="next-round-box">
+    <div class="nr-label">Next Round Starts In · ቀጣይ ዙር</div>
+    <div class="nr-timer" id="nr-timer">10</div>
+    <div class="nr-sub">Preparing new cards...</div>
+  </div>
+  <div class="win-btns">
+    <button class="btn btn-gold" onclick="skipToNextRound()">Choose Cards Now · አሁን ካርድ ይምረጡ</button>
+    <button class="btn btn-out" onclick="goLobby()">Back to Lobby · ወደ ሎቢ ተመለስ</button>
+  </div>
+</div>
+
+<div class="toast" id="tel"></div>
+
+<script>
+const L=['B','I','N','G','O'];
+const RNG=[[1,15],[16,30],[31,45],[46,60],[61,75]];
+const TOTAL_CARDS=400;
+const MAX_CARDS=5;
+const NAMES=['Abebe','Tigist','Dawit','Hana','Yonas','Marta','Samuel','Liya','Bereket','Saron','Mikael','Selam','Tadesse','Bethel','Eyob','Rahel','Henok','Meron','Kaleab','Tsion'];
+
+// Room player counters — start at 0, increment on each join
+const roomData={
+  beg:{players:0,price:5,name:'Beginner'},
+  std:{players:0,price:20,name:'Standard'},
+  pre:{players:0,price:50,name:'Premium'},
+  vip:{players:0,price:100,name:'VIP'}
+};
+
+let pool=[],called=new Set();
+let callIv=null,running=false,callCount=0,bingoDone=false;
+let curPrice=20,curRoomKey='std',curRoomName='Standard';
+let hasCard=false;
+let cdIv=null,cdSec=30;
+let selectedCardIndices=[];
+let activeCardTab=0;
+let allCardDefs=[];
+let curPlayers=0,curPrizePool=0;
+let playerCardNums=[],playerMarked=[];
+let winningCardIdx=0,winningLine=[];
+let nrIv=null;
+
+// Build welcome stars
+(function(){
+  const c=document.getElementById('stars-container');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='star';
+    s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--d:'+(2+Math.random()*4)+'s;--delay:'+Math.random()*4+'s;--op:'+(0.2+Math.random()*0.7);
+    c.appendChild(s);
+  }
+})();
+
+function colOf(n){for(let i=0;i<5;i++)if(n>=RNG[i][0]&&n<=RNG[i][1])return i;return 0;}
+function calcPrize(p,price){return Math.round(p*price*0.85);}
+function totalPlayers(){return Object.values(roomData).reduce((s,r)=>s+r.players,0);}
+
+function updateLobbyUI(){
+  const tot=totalPlayers();
+  document.getElementById('welcome-total-players').textContent=tot;
+  document.getElementById('lobby-total-players').textContent=tot;
+  ['beg','std','pre','vip'].forEach(k=>{
+    const r=roomData[k];
+    document.getElementById('ppl-'+k).textContent=r.players;
+    document.getElementById('prize-'+k).textContent=calcPrize(r.players,r.price).toLocaleString();
+  });
+}
+
+function genCardNums(){
+  const nums=[];
+  for(let c=0;c<5;c++){
+    const p=[];for(let i=RNG[c][0];i<=RNG[c][1];i++)p.push(i);
+    p.sort(()=>Math.random()-.5);
+    for(let r=0;r<5;r++) nums.push(c===2&&r===2?null:p[r]);
+  }
+  return nums;
+}
+function generateAllCards(){allCardDefs=[];for(let i=0;i<TOTAL_CARDS;i++)allCardDefs.push(genCardNums());}
+
+function goToLobby(){
+  document.getElementById('welcome').classList.add('off');
+  document.getElementById('lobby').classList.remove('off');
+}
+
+function enterRoom(name,key,price){
+  curRoomKey=key;curPrice=price;curRoomName=name;
+  roomData[key].players++;  // player joins → count goes up
+  updateLobbyUI();
+  curPlayers=roomData[key].players;
+  curPrizePool=calcPrize(curPlayers,price);
+  document.getElementById('g-room').textContent=name;
+  document.getElementById('g-ppl').textContent=curPlayers;
+  document.getElementById('csel-room-badge').textContent=name;
+  document.getElementById('pb-players').textContent=curPlayers;
+  document.getElementById('pb-prize').textContent='ETB '+curPrizePool.toLocaleString();
+  document.getElementById('pb-cards').textContent='0 / '+MAX_CARDS;
+  document.getElementById('lobby').classList.add('off');
+  document.getElementById('cardsel').classList.remove('off');
+  selectedCardIndices=[];generateAllCards();startCountdown();
+}
+
+function leaveRoom(){
+  if(roomData[curRoomKey].players>0) roomData[curRoomKey].players--;
+  updateLobbyUI();
+  clearInterval(cdIv);
+  document.getElementById('cardsel').classList.add('off');
+  document.getElementById('lobby').classList.remove('off');
+}
+
+function renderCardGrid(filter){
+  filter=filter||'';
+  const grid=document.getElementById('cards-grid');grid.innerHTML='';
+  const q=filter.trim();let shown=0;
+  const atMax=selectedCardIndices.length>=MAX_CARDS;
+  for(let i=0;i<TOTAL_CARDS;i++){
+    const num=i+1;
+    if(q&&String(num).indexOf(q)<0) continue;
+    shown++;
+    const isSel=selectedCardIndices.includes(i);
+    const item=document.createElement('div');
+    item.className='card-item'+(isSel?' selected':'')+(atMax&&!isSel?' maxed':'');
+    item.dataset.idx=i;
+    const nums=allCardDefs[i];
+    let html='<div class="card-num">Card #'+num+'</div><div class="mini-bingo">';
+    L.forEach(l=>{html+='<div class="mb-hd '+l+'">'+l+'</div>';});
+    for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+      const n=nums[c*5+r];
+      html+='<div class="mb-cell'+(n===null?' free':'')+'">'+( n===null?'*':n)+'</div>';
+    }
+    html+='</div>';
+    item.innerHTML=html;
+    item.onclick=(function(idx){return function(){toggleCardSel(idx);};})(i);
+    grid.appendChild(item);
+  }
+  document.getElementById('csel-count').textContent=shown+' cards';
+}
+
+function filterCards(){renderCardGrid(document.getElementById('csel-search').value);}
+
+function toggleCardSel(idx){
+  const pos=selectedCardIndices.indexOf(idx);
+  if(pos>=0){selectedCardIndices.splice(pos,1);toast('Card #'+(idx+1)+' removed');}
+  else{
+    if(selectedCardIndices.length>=MAX_CARDS){toast('Max 5 cards allowed');return;}
+    selectedCardIndices.push(idx);toast('Card #'+(idx+1)+' selected');
+  }
+  updateSelUI();
+  renderCardGrid(document.getElementById('csel-search').value);
+}
+
+function updateSelUI(){
+  const cnt=selectedCardIndices.length;
+  const preview=document.getElementById('sel-preview');
+  if(cnt===0){preview.innerHTML='<span class="sel-none">No cards chosen yet</span>';}
+  else{preview.innerHTML=selectedCardIndices.map((idx,i)=>'<span class="sel-card-tag" onclick="deselCard('+i+')">#'+(idx+1)+' <span class="rm">x</span></span>').join('');}
+  document.getElementById('sel-confirm-btn').disabled=cnt===0;
+  document.getElementById('pb-cards').textContent=cnt+' / '+MAX_CARDS;
+  document.getElementById('sel-max-hint').textContent=cnt>=MAX_CARDS?'Max reached':'Choose up to 5';
+  document.getElementById('ccb-cost').textContent='ETB '+(cnt*curPrice).toLocaleString();
+  // Prize = players * price * 0.85, each card counts as 1 ticket
+  const totalTickets=roomData[curRoomKey].players+(cnt>1?cnt-1:0);
+  curPrizePool=calcPrize(Math.max(curPlayers,totalTickets),curPrice);
+  document.getElementById('pb-prize').textContent='ETB '+curPrizePool.toLocaleString();
+}
+
+function deselCard(pos){
+  selectedCardIndices.splice(pos,1);
+  updateSelUI();
+  renderCardGrid(document.getElementById('csel-search').value);
+}
+
+function confirmCards(){
+  if(!selectedCardIndices.length) return;
+  clearInterval(cdIv);
+  startGame(true,selectedCardIndices.map(i=>allCardDefs[i]));
+}
+
+function startCountdown(){
+  cdSec=30;selectedCardIndices=[];updateSelUI();
+  document.getElementById('cd-timer').textContent=cdSec;
+  document.getElementById('cd-timer').className='cd-timer';
+  document.getElementById('cd-fill').className='cd-fill';
+  document.getElementById('cd-fill').style.width='100%';
+  document.getElementById('csel-search').value='';
+  renderCardGrid();clearInterval(cdIv);
+  cdIv=setInterval(function(){
+    cdSec--;
+    document.getElementById('cd-timer').textContent=cdSec;
+    document.getElementById('cd-fill').style.width=Math.max(0,(cdSec/30)*100)+'%';
+    if(cdSec<=10){
+      document.getElementById('cd-timer').className='cd-timer urgent';
+      document.getElementById('cd-fill').className='cd-fill urgent';
+      document.getElementById('cd-sub').textContent='Hurry! Starting in '+cdSec+'s';
+    }
+    if(cdSec<=0){
+      clearInterval(cdIv);
+      startGame(selectedCardIndices.length>0,selectedCardIndices.length>0?selectedCardIndices.map(i=>allCardDefs[i]):null);
+    }
+  },1000);
+}
+
+function buildBoard(){
+  const b=document.getElementById('board-body');b.innerHTML='';
+  for(let r=0;r<15;r++){
+    const tr=document.createElement('tr');
+    for(let c=0;c<5;c++){const n=RNG[c][0]+r;const td=document.createElement('td');td.id='bc'+n;td.textContent=n;tr.appendChild(td);}
+    b.appendChild(tr);
+  }
+}
+
+function buildCardForDisplay(cardIdx){
+  const nums=playerCardNums[cardIdx];const m=playerMarked[cardIdx];
+  const b=document.getElementById('card-body');b.innerHTML='';
+  for(let r=0;r<5;r++){
+    const tr=document.createElement('tr');
+    for(let c=0;c<5;c++){
+      const n=nums[c*5+r];const td=document.createElement('td');
+      if(n===null){td.className='free';td.textContent='*';}
+      else{td.id='cc'+n+'_'+cardIdx;td.textContent=n;if(m.has(n))td.classList.add('marked');}
+      tr.appendChild(td);
+    }
+    b.appendChild(tr);
+  }
+}
+
+function buildCardTabs(){
+  const tabs=document.getElementById('card-tabs');tabs.innerHTML='';
+  if(playerCardNums.length<=1){tabs.classList.add('off');return;}
+  tabs.classList.remove('off');
+  playerCardNums.forEach(function(_,i){
+    const t=document.createElement('button');
+    t.className='card-tab'+(i===activeCardTab?' active':'');
+    t.id='tab-'+i;
+    t.textContent='Card #'+(selectedCardIndices[i]+1)+' . Karde';
+    t.onclick=(function(idx){return function(){switchCardTab(idx);};})(i);
+    tabs.appendChild(t);
+  });
+}
+
+function switchCardTab(i){
+  activeCardTab=i;buildCardTabs();buildCardForDisplay(i);
+  document.getElementById('card-lbl-txt').textContent='My Card #'+(selectedCardIndices[i]+1)+' . Karde';
+}
+
+function findWinningLine(nums,markedSet){
+  var ok=function(n){return n===null||markedSet.has(n);};
+  for(var r=0;r<5;r++){var cells=[0,1,2,3,4].map(function(c){return nums[c*5+r];});if(cells.every(ok))return cells;}
+  for(var c=0;c<5;c++){var cells2=[0,1,2,3,4].map(function(rr){return nums[c*5+rr];});if(cells2.every(ok))return cells2;}
+  var d1=[0,1,2,3,4].map(function(i){return nums[i*5+i];});if(d1.every(ok))return d1;
+  var d2=[0,1,2,3,4].map(function(i){return nums[i*5+(4-i)];});if(d2.every(ok))return d2;
+  return null;
+}
+
+function checkAllCards(){
+  if(!hasCard||bingoDone) return;
+  var foundIdx=-1,foundLine=null;
+  playerCardNums.forEach(function(nums,i){
+    if(foundLine) return;
+    var line=findWinningLine(nums,playerMarked[i]);
+    if(line){foundIdx=i;foundLine=line;}
+  });
+  if(foundLine){
+    winningCardIdx=foundIdx;winningLine=foundLine;
+    var tab=document.getElementById('tab-'+foundIdx);
+    if(tab) tab.classList.add('bingo-ready');
+    showBingo();
+  }
+}
+
+function showBingo(){
+  if(bingoDone) return;
+  document.getElementById('bingobtn').classList.remove('off');
+  toast('BINGO on Card #'+(selectedCardIndices[winningCardIdx]+1)+'! Claim it!');
+}
+
+function claimBingo(){
+  bingoDone=true;pauseGame();
+  document.getElementById('bingobtn').classList.add('off');
+  document.getElementById('sico').textContent='';
+  document.getElementById('stxt').textContent='BINGO Submitted!';
+  document.getElementById('ssub').textContent='Awaiting verification...';
+  showWinOverlay();
+}
+
+function showWinOverlay(){
+  var name=NAMES[Math.floor(Math.random()*NAMES.length)];
+  document.getElementById('w-winner-name').textContent=name;
+  var cardNum=selectedCardIndices[winningCardIdx]+1;
+  document.getElementById('w-card-num').textContent='Card #'+cardNum;
+  document.getElementById('w-room').textContent=curRoomName;
+  var lineDisplay=winningLine.map(function(n){
+    if(n===null) return 'N*';
+    return L[colOf(n)]+n;
+  }).join(', ');
+  document.getElementById('w-line').textContent=lineDisplay;
+  document.getElementById('w-players').textContent=curPlayers;
+  document.getElementById('w-pool').textContent='ETB '+curPrizePool.toLocaleString();
+  document.getElementById('wprize').textContent='ETB '+curPrizePool.toLocaleString();
+  document.getElementById('winov').classList.remove('off');
+  startNextRound();
+}
+
+function startNextRound(){
+  var sec=10;
+  document.getElementById('nr-timer').textContent=sec;
+  clearInterval(nrIv);
+  nrIv=setInterval(function(){
+    sec--;
+    document.getElementById('nr-timer').textContent=sec;
+    if(sec<=0){clearInterval(nrIv);skipToNextRound();}
+  },1000);
+}
+
+function skipToNextRound(){
+  clearInterval(nrIv);
+  document.getElementById('winov').classList.add('off');
+  clearInterval(callIv);running=false;
+  document.getElementById('game').classList.add('off');
+  document.getElementById('csel-room-badge').textContent=curRoomName;
+  document.getElementById('cardsel').classList.remove('off');
+  curPlayers=roomData[curRoomKey].players;
+  curPrizePool=calcPrize(curPlayers,curPrice);
+  document.getElementById('pb-players').textContent=curPlayers;
+  document.getElementById('pb-prize').textContent='ETB '+curPrizePool.toLocaleString();
+  selectedCardIndices=[];generateAllCards();startCountdown();
+}
+
+function callOne(){
+  if(!pool.length){endGame();return;}
+  var n=pool.pop();called.add(n);callCount++;
+  var bc=document.getElementById('bc'+n);if(bc) bc.classList.add('hit');
+  var ci=colOf(n);
+  var bb=document.getElementById('bigball');
+  bb.className='bigball '+L[ci]+' live';
+  bb.innerHTML='<span class="bl">'+L[ci]+'</span><span class="bn">'+n+'</span>';
+  setTimeout(function(){bb.classList.remove('live');},400);
+  renderRecent();
+  document.getElementById('g-balls').textContent=callCount+'/75';
+  if(hasCard) setTimeout(function(){autoMarkAll(n);},430);
+  doTimer();
+}
+
+function autoMarkAll(n){
+  playerCardNums.forEach(function(nums,ci){
+    if(nums.includes(n)){
+      playerMarked[ci].add(n);
+      var el=document.getElementById('cc'+n+'_'+ci);
+      if(el&&!el.classList.contains('marked')){
+        el.classList.add('marked','mark-pop');
+        setTimeout(function(){el.classList.remove('mark-pop');},350);
+      }
+    }
+  });
+  if(!bingoDone) setTimeout(checkAllCards,500);
+}
+
+function renderRecent(){
+  var arr=[...called].slice(-5);var row=document.getElementById('recent');
+  if(!arr.length){row.innerHTML='<span style="font-size:11px;color:var(--muted)">No calls yet</span>';return;}
+  row.innerHTML=arr.map(function(n,i,a){return '<div class="ball '+L[colOf(n)]+(i<a.length-1?' dim':'')+'">'+L[colOf(n)]+n+'</div>';}).join('');
+}
+
+function doTimer(){
+  var f=document.getElementById('tfill');
+  f.style.transition='none';f.style.width='100%';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.transition='width 1.5s linear';f.style.width='0%';});});
+}
+
+function startGame(withCards,cardNumsArr){
+  clearInterval(callIv);callCount=0;bingoDone=false;winningCardIdx=0;winningLine=[];
+  called=new Set();pool=[];for(var i=1;i<=75;i++)pool.push(i);pool.sort(function(){return Math.random()-.5;});
+  hasCard=withCards;buildBoard();
+  if(withCards&&cardNumsArr&&cardNumsArr.length>0){
+    playerCardNums=cardNumsArr;
+    playerMarked=cardNumsArr.map(function(){return new Set([null]);});
+    activeCardTab=0;
+    document.getElementById('my-card-section').classList.remove('off');
+    buildCardTabs();buildCardForDisplay(0);
+    document.getElementById('card-lbl-txt').textContent='My Card #'+(selectedCardIndices[0]+1)+' . Karde';
+  } else {
+    document.getElementById('my-card-section').classList.add('off');
+    document.getElementById('card-tabs').classList.add('off');
+    playerCardNums=[];playerMarked=[];
+  }
+  document.getElementById('g-prize').textContent='ETB '+curPrizePool.toLocaleString();
+  document.getElementById('g-ppl').textContent=curPlayers;
+  var bb=document.getElementById('bigball');bb.className='bigball';bb.innerHTML='<span class="bl">?</span>';
+  document.getElementById('recent').innerHTML='<span style="font-size:11px;color:var(--muted)">No calls yet</span>';
+  document.getElementById('g-balls').textContent='0/75';
+  document.getElementById('bingobtn').classList.add('off');
+  document.getElementById('sico').textContent='';
+  document.getElementById('stxt').textContent=withCards?'Game in Progress - Good Luck!':'Watching Mode';
+  document.getElementById('ssub').textContent=withCards?'Your cards are auto-marked':'Numbers calling automatically';
+  document.getElementById('pausebtn').textContent='Pause';
+  document.getElementById('tfill').style.width='100%';
+  document.getElementById('cardsel').classList.add('off');
+  document.getElementById('game').classList.remove('off');
+  running=true;callOne();callIv=setInterval(callOne,1600);
+}
+
+function pauseGame(){
+  running=false;clearInterval(callIv);
+  document.getElementById('pausebtn').textContent='Resume';
+  document.getElementById('sico').textContent='';
+  document.getElementById('stxt').textContent='Paused';
+  document.getElementById('ssub').textContent='Press Resume to continue';
+}
+
+function togglePause(){
+  if(running){pauseGame();}
+  else{
+    running=true;
+    document.getElementById('pausebtn').textContent='Pause';
+    document.getElementById('sico').textContent='';
+    document.getElementById('stxt').textContent='Game in Progress';
+    document.getElementById('ssub').textContent='Numbers calling automatically';
+    callOne();callIv=setInterval(callOne,1600);
+  }
+}
+
+function endGame(){
+  clearInterval(callIv);running=false;
+  document.getElementById('sico').textContent='';
+  document.getElementById('stxt').textContent='All 75 numbers called';
+  document.getElementById('ssub').textContent='Game over!';
+  toast('All 75 numbers called - game over');
+}
+
+function resetGame(){
+  clearInterval(callIv);clearInterval(cdIv);clearInterval(nrIv);running=false;
+  document.getElementById('winov').classList.add('off');goLobby();
+}
+
+function goLobby(){
+  clearInterval(callIv);clearInterval(cdIv);clearInterval(nrIv);running=false;
+  document.getElementById('game').classList.add('off');
+  document.getElementById('cardsel').classList.add('off');
+  document.getElementById('winov').classList.add('off');
+  document.getElementById('lobby').classList.remove('off');
+  updateLobbyUI();
+}
+
+function toast(msg){
+  var t=document.getElementById('tel');t.textContent=msg;
+  t.classList.add('on');clearTimeout(t._t);
+  t._t=setTimeout(function(){t.classList.remove('on');},2400);
+}
+
+updateLobbyUI();
+</script>
+</body>
+</html>
